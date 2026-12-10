@@ -147,6 +147,15 @@
         </fieldset>
       </div>
 
+      <!-- DISCOUNTS -->
+      <div class="card">
+        <h2>Discounts</h2>
+        <fieldset>
+          <div class="choice" id="multirow"><span class="cn">Multi-service discount<small>Auto-applied: $10/mo off when you have both a TV tier and Xfinity Internet selected</small></span><span class="price" id="multipric" style="color:var(--good)">−$10</span></div>
+          <label class="choice" data-v="10"><input type="checkbox" name="paperless" value="10"><span class="cn">Paperless + autopay discount<small>Optional: $10/mo off for paperless billing and autopay from a stored bank account</small></span><span class="price">−$10</span></label>
+        </fieldset>
+      </div>
+
       <!-- STREAMING BUNDLES -->
       <div class="card">
         <h2>Streaming Bundles (optional, choose one)</h2>
@@ -276,7 +285,15 @@
     if(dvr) lines.push(['DVR upgrade',dvr]);
     if(box) lines.push([LABELS.box[box],box]);
     if(bundle) lines.push([BUNDLE[bundleKey][0],bundle]);
-    var subtotal=tier+inet+dvr+box+bundle+extras;
+    // discounts
+    var multi=(tier>0 && inet>0)? 10:0;
+    var paper=document.querySelector('input[name="paperless"]:checked')? 10:0;
+    var row=document.getElementById('multirow'), pri=document.getElementById('multipric');
+    if(row){ row.style.display=(multi? 'flex':'none'); if(pri) pri.textContent='−$10'; }
+    var discount=multi+paper;
+    if(multi) lines.push(['Multi-service discount',-multi]);
+    if(paper) lines.push(['Paperless + autopay discount',-paper]);
+    var subtotal=tier+inet+dvr+box+bundle+extras-discount;
     document.getElementById('breakdown').innerHTML=lines.map(function(l){
       return '<div class="break"><span>'+l[0]+'</span><b>'+money(l[1])+'</b></div>';
     }).join('') + (extras? '<div class="break"><span>Selected add-ons</span><b>'+money(extras)+'</b></div>':'');
