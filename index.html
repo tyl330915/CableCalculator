@@ -209,9 +209,30 @@
         Vermont taxes & fees used here: Regulatory Cost Recovery $0.17 and Public/Educ/Govt Fee $13.84 are fixed; sales tax is estimated at 6% on taxable service charges. The sales-tax basis varies by what is taxable, so this is an estimate, not a bill.
       </div>
       <button class="reset" onclick="resetAll()">Reset selections</button>
+      <div class="savings">
+        <h2>Compare to your current bill</h2>
+        <label for="current">What you pay now per month (including taxes):</label>
+        <input type="number" id="current" min="0" step="0.01" placeholder="0.00" oninput="calc(1)">
+        <div class="savline" id="saveline" style="display:none">
+          <span class="lbl">Potential monthly savings</span>
+          <span id="saved">$0.00</span>
+        </div>
+        <div class="savhelp">Enter your current monthly total to see how much cheaper (or pricier) this configuration is.</div>
+      </div>
     </div>
   </div>
 </div>
+<style>
+  .savings{border-top:1px solid var(--line);margin-top:16px;padding-top:12px}
+  .savings h2{font-size:13px;margin:0 0 8px;color:var(--accent);text-transform:uppercase;letter-spacing:.5px}
+  .savings label{font-size:12px;color:var(--muted);display:block;margin-bottom:6px}
+  .savings input{width:100%;padding:8px;background:var(--card2);border:1px solid var(--line);color:var(--txt);border-radius:8px;font-size:14px;box-sizing:border-box}
+  .savings input:focus{outline:none;border-color:var(--accent)}
+  .savline{display:flex;justify-content:space-between;font-size:16px;font-weight:700;margin-top:12px;color:var(--good)}
+  .savline .lbl{font-size:13px;color:var(--txt);align-self:center;font-weight:600}
+  .savline.neg{color:var(--warn)}
+  .savhelp{font-size:11px;color:var(--muted);margin-top:6px;line-height:1.5}
+</style>
 
 <script>
   // Service pricing by selector value
@@ -260,7 +281,19 @@
     // Sales tax ~6% on taxable service charges
     var tax=subtotal*0.06;
     document.getElementById('salestax').textContent=money(tax);
-    document.getElementById('grandtotal').textContent=money(subtotal+tax+0.17+13.84);
+    var grand=subtotal+tax+0.17+13.84;
+    document.getElementById('grandtotal').textContent=money(grand);
+    // savings vs current bill
+    var el=document.getElementById('current'), box=document.getElementById('saveline'), out=document.getElementById('saved');
+    var cur=parseFloat(el.value);
+    if(!isNaN(cur) && cur>0 && grand>0){
+      var diff=cur-grand;
+      box.style.display='flex';
+      out.textContent=money(Math.abs(diff));
+      box.classList.toggle('neg', diff<0);
+      var lbl=box.querySelector('.lbl');
+      lbl.textContent = diff>=0 ? 'Potential monthly savings' : 'Would cost more per month';
+    } else { box.style.display='none'; }
     // highlight selected cards
     document.querySelectorAll('.choice').forEach(function(c){c.classList.toggle('sel', false);});
     document.querySelectorAll('input:checked').forEach(function(inp){
