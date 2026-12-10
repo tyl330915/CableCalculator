@@ -158,16 +158,15 @@
 
       <!-- STREAMING BUNDLES -->
       <div class="card">
-        <h2>Streaming Bundles (optional, choose one)</h2>
-        <div class="note" style="margin-top:0;border:none;padding:0 0 8px">Bundles bill at the promo price now; the "reg." price is what they rise to once the offer ends.</div>
+        <h2>Streaming Bundles (optional, choose one &mdash; tick to add, untick to remove)</h2>
+        <div class="note" style="margin-top:0;border:none;padding:0 0 8px">Tick a bundle to add it; untick it (or leave them all unticked) for no bundle. Bundles bill at the promo price now; the "reg." price is what they rise to once the offer ends.</div>
         <fieldset>
-          <label class="choice"><input type="radio" name="bundle" value="none"><span class="cn">No streaming bundle<small>Skip the bundles &mdash; add individual services in Ad-Free Streaming or Premium Channels instead</small></span><span class="price">$0</span></label>
-          <label class="choice" data-v="22"><input type="radio" name="bundle" value="22"><span class="cn">Peacock + Netflix + HBO Max &mdash; <b>ad-supported</b><small>Promo $22 now &middot; reg. $29.97 after offer</small></span><span class="price">$22</span></label>
-          <label class="choice" data-v="22af"><input type="radio" name="bundle" value="22af"><span class="cn">Peacock + Netflix + HBO Max &mdash; <b>all ad-free</b><small>est. $47.97 (sum of standalone ad-free rates: Netflix $15.49 + HBO Max $18.49 + Peacock $13.99)</small></span><span class="price">$47.97</span></label>
-          <label class="choice" data-v="30"><input type="radio" name="bundle" value="30"><span class="cn">Peacock + Netflix + Apple TV+ + HBO Max &mdash; <b>ad-supported</b><small>Promo $30 now &middot; reg. $42.96 after offer</small></span><span class="price">$30</span></label>
-          <label class="choice" data-v="30af"><input type="radio" name="bundle" value="30af"><span class="cn">Peacock + Netflix + Apple TV+ + HBO Max &mdash; <b>ad-free</b><small>est. $57.96 (standalone ad-free: Peacock $13.99 + Netflix $15.49 + Apple TV+ $9.99 + HBO Max $18.49)</small></span><span class="price">$57.96</span></label>
-          <label class="choice" data-v="30ba"><input type="radio" name="bundle" value="30ba"><span class="cn">Peacock + Netflix + Disney+ + Hulu + HBO Max &mdash; <b>ad-supported</b><small>Promo $30 now &middot; reg. $42.96 after offer</small></span><span class="price">$30</span></label>
-          <label class="choice" data-v="30baf"><input type="radio" name="bundle" value="30baf"><span class="cn">Peacock + Netflix + Disney+ + Hulu + HBO Max &mdash; <b>ad-free</b><small>est. $82.95 (add Disney+ ad-free $15.99 + Hulu ad-free $18.99 on top of the $47.97 trio)</small></span><span class="price">$82.95</span></label>
+          <label class="choice"><input type="checkbox" name="bundle" value="22" onclick="bundleOnly(this)"><span class="cn">Peacock + Netflix + HBO Max &mdash; <b>ad-supported</b><small>Promo $22 now &middot; reg. $29.97 after offer</small></span><span class="price">$22</span></label>
+          <label class="choice"><input type="checkbox" name="bundle" value="22af" onclick="bundleOnly(this)"><span class="cn">Peacock + Netflix + HBO Max &mdash; <b>all ad-free</b><small>est. $47.97 (sum of standalone ad-free rates: Netflix $15.49 + HBO Max $18.49 + Peacock $13.99)</small></span><span class="price">$47.97</span></label>
+          <label class="choice"><input type="checkbox" name="bundle" value="30" onclick="bundleOnly(this)"><span class="cn">Peacock + Netflix + Apple TV+ + HBO Max &mdash; <b>ad-supported</b><small>Promo $30 now &middot; reg. $42.96 after offer</small></span><span class="price">$30</span></label>
+          <label class="choice"><input type="checkbox" name="bundle" value="30af" onclick="bundleOnly(this)"><span class="cn">Peacock + Netflix + Apple TV+ + HBO Max &mdash; <b>ad-free</b><small>est. $57.96 (standalone ad-free: Peacock $13.99 + Netflix $15.49 + Apple TV+ $9.99 + HBO Max $18.49)</small></span><span class="price">$57.96</span></label>
+          <label class="choice"><input type="checkbox" name="bundle" value="30ba" onclick="bundleOnly(this)"><span class="cn">Peacock + Netflix + Disney+ + Hulu + HBO Max &mdash; <b>ad-supported</b><small>Promo $30 now &middot; reg. $42.96 after offer</small></span><span class="price">$30</span></label>
+          <label class="choice"><input type="checkbox" name="bundle" value="30baf" onclick="bundleOnly(this)"><span class="cn">Peacock + Netflix + Disney+ + Hulu + HBO Max &mdash; <b>ad-free</b><small>est. $82.95 (add Disney+ ad-free $15.99 + Hulu ad-free $18.99 on top of the $47.97 trio)</small></span><span class="price">$82.95</span></label>
         </fieldset>
         <div class="note">The promo bundles are the ad-supported tiers. The ad-free rows above are <b>estimates</b> at the standalone ad-free rates of each included service &mdash; Comcast does not publish a single all-ad-free bundle price. Peacock Premium is also included free with the TV Premium tier (see the TV plan badges).</div>
         <div class="note">The $22/$30 bundles above are the rates shown on your rate card and may vary by area &mdash; nationally, Comcast's current bundled streaming offer is <b>StreamSaver at $18/mo</b> (Netflix + Apple TV+ + Peacock Premium, all ad-supported) or <b>NOW StreamSaver at $30/mo</b> (same apps plus 125+ live TV channels). Confirm which bundle your ZIP qualifies for before ordering.</div>
@@ -325,6 +324,13 @@
   document.querySelectorAll('input').forEach(function(i){
     i.addEventListener('change', function(){ calc(1); });
   });
+  // bundles are mutually exclusive checkboxes: ticking one clears the others
+  function bundleOnly(el){
+    document.querySelectorAll('input[name="bundle"]').forEach(function(b){
+      if(b!==el) b.checked=false;
+    });
+    calc(1);
+  }
   function resetAll(){
     document.querySelectorAll('input').forEach(function(i){i.checked=false;});
     calc(1);
