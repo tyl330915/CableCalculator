@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Xfinity Bill Calculator</title>
+<style>
+  :root{
+    --bg:#0f1420; --card:#171e2e; --card2:#1d2536; --line:#2a3450;
+    --txt:#e8ecf5; --muted:#9aa6bd; --accent:#4c8dff; --good:#3ddc84; --warn:#ffb84d;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif;background:var(--bg);color:var(--txt);line-height:1.45}
+  .wrap{max-width:1000px;margin:0 auto;padding:28px 20px 60px}
+  h1{font-size:24px;margin:0 0 4px}
+  .sub{color:var(--muted);font-size:13px;margin-bottom:22px}
+  .layout{display:grid;grid-template-columns:1.45fr 1fr;gap:22px;align-items:start}
+  @media(max-width:820px){.layout{grid-template-columns:1fr}}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:14px}
+  .card h2{font-size:14px;margin:0 0 12px;text-transform:uppercase;letter-spacing:.6px;color:var(--accent)}
+  fieldset{border:none;margin:0;padding:0}
+  legend.opt{font-size:13px;color:var(--muted);margin:10px 0 6px}
+  .choice{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;margin-bottom:7px;background:var(--card2);cursor:pointer}
+  .choice:hover{border-color:#3a4668}
+  .choice.sel{border-color:var(--accent);background:#1b2b44}
+  input[type=radio],input[type=checkbox]{accent-color:var(--accent);width:16px;height:16px;flex:0 0 auto}
+  .cn{flex:1;font-size:14px}
+  .cn small{display:block;color:var(--muted);font-size:12px}
+  .price{font-weight:600;white-space:nowrap}
+  .note{font-size:12px;color:var(--muted);margin-top:10px;border-top:1px dashed var(--line);padding-top:8px}
+  /* Total panel */
+  .sum{position:sticky;top:16px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px}
+  .sum h2{margin:0 0 12px}
+  .line{display:flex;justify-content:space-between;font-size:13px;padding:4px 0;color:var(--muted)}
+  .line b{color:var(--txt)}
+  .sep{border-top:1px solid var(--line);margin:10px 0}
+  .grand{display:flex;justify-content:space-between;font-size:22px;font-weight:700;color:var(--good);margin-top:4px}
+  .grand .lbl{font-size:14px;color:var(--txt);align-self:center;font-weight:600}
+  .taxhelp{font-size:11px;color:var(--muted);margin-top:12px;line-height:1.5}
+  .break{display:flex;justify-content:space-between;font-size:14px;padding:5px 0;color:var(--txt)}
+  .break small{color:var(--muted);font-weight:400}
+  .reset{margin-top:16px;width:100%;padding:10px;background:var(--card2);border:1px solid var(--line);color:var(--txt);border-radius:8px;cursor:pointer;font-size:14px}
+  .reset:hover{border-color:var(--accent)}
+  .badge{display:inline-block;font-size:11px;padding:2px 8px;border-radius:10px;margin-left:6px;vertical-align:middle}
+  /* collapsible channel list */
+  details.chanlist{margin-top:12px;border-top:1px dashed var(--line);padding-top:10px}
+  details.chanlist summary{cursor:pointer;font-weight:600;color:var(--accent);font-size:13px}
+  details.chanlist summary:hover{text-decoration:underline}
+  details.chanlist .tier{margin:10px 0}
+  details.chanlist h3{font-size:13px;margin:0 0 4px;color:var(--good)}
+  details.chanlist p{font-size:12.5px;color:var(--txt);margin:0;line-height:1.6}
+  details.chanlist .caveat{font-size:11px;color:var(--muted);margin-top:10px;border-top:1px dashed var(--line);padding-top:8px}
+  .badge.yes{background:#14331f;color:var(--good)}
+  .cn .pc{color:#ff7b72;font-weight:700}
+  .cn .payc{color:var(--good);font-weight:700}
+  /* fine print */
+  details.fineprint{margin-top:4px}
+  details.fineprint summary{cursor:pointer;font-weight:600;color:var(--accent);font-size:13px}
+  details.fineprint summary:hover{text-decoration:underline}
+  details.fineprint ul{margin:8px 0 0;padding-left:18px;font-size:12px;color:var(--txt);line-height:1.7}
+  details.fineprint li{margin-bottom:6px}
+  details.fineprint .fp-bold{color:var(--warn);font-weight:600}
+  .finecard{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-top:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Xfinity Bill Calculator</h1>
+  <div class="sub">Rates effective Dec 11, 2026 · prices and fees are national (post-2020 tabulation). Taxes shown are Vermont (Burlington, VT 05408) rates from the 2026 rate card.</div>
+
+  <div class="layout">
+    <div>
+      <!-- TV TIER -->
+      <div class="card">
+        <h2>TV Plan (choose one)</h2>
+        <fieldset>
+          <label class="choice" data-v="70"><input type="radio" name="tier" value="70"><span class="cn">TV Core<small>10+ channels · 150 hrs DVR</small><small>Peacock <span class="pc">Premium NOT included</span> &mdash; no bundle carry</small></span><span class="price">$70</span></label>
+          <label class="choice" data-v="111"><input type="radio" name="tier" value="111"><span class="cn">TV Plus<small>125+ channels · 300 hrs DVR</small><small>Peacock <span class="pc">Premium NOT included</span> &mdash; no bundle carry</small></span><span class="price">$111</span></label>
+          <label class="choice" data-v="141"><input type="radio" name="tier" value="141"><span class="cn">TV Premium<small>185+ channels · 300 hrs DVR</small><small>Peacock <span class="payc">Premium INCLUDED at no cost</span> (carries $12.99 value)</small></span><span class="price">$141</span></label>
+        </fieldset>
+        <div class="note">DVR options below let you add or upgrade beyond what the tier you select already includes.</div>
+
+        <details class="chanlist">
+          <summary>See channels in each plan</summary>
+          <div class="tier">
+            <h3>TV Core · $70 · 10+ channels</h3>
+            <p><b>Broadcast:</b> ABC, CBS, FOX, NBC, PBS, The CW, Telemundo, Univision, UniM&aacute;s, The U.<br><b>Diginet/basic:</b> Bounce, start TV, BUZZR, Catchy, MeTV, Estrella TV, TeleXitos, TBN, Daystar, EWTN, ION.<br><b>News/public:</b> C-SPAN, C-SPAN2, CNBC.<br><b>Shopping:</b> HSN, HSN2, QVC (&times;3), ShopHQ, Jewelry TV, Gems.</p>
+          </div>
+          <div class="tier">
+            <h3>TV Plus · $111 · 125+ channels &mdash; everything in Core, plus</h3>
+            <p><b>Entertainment:</b> A&amp;E, AMC, Animal Planet, BET, Bravo, BBC America, Comedy Central, Discovery, Disney, E!, Food Network, Freeform, FX, FXX, Game Show Network, HGTV, History, Hallmark, Hallmark Mystery, Investigation Discovery, Lifetime, Lifetime Movies, MTV, MTV Live, NatGeo, Nickelodeon, Oxygen, OWN, SYFY, TBS, TLC, TNT, Travel, truTV, TV Land, TV One, UPtv, USA, VH1, WE tv, Weather Channel.<br><b>News:</b> CNN, Fox News, MSNBC, HLN, Bloomberg, Newsmax, NewsNation.<br><b>Sports:</b> ESPN, ESPN2, Fox Sports 1, Fox Sports 2, Golf Channel, Tennis Channel, regional sports.<br><b>Kids:</b> Universal Kids, PBS Kids (many markets).</p>
+          </div>
+          <div class="tier">
+            <h3>TV Premium · $141 · 185+ channels &mdash; everything above, plus</h3>
+            <p><b>Kids/network:</b> Cartoon Network, Disney Junior, Disney XD, Nick Jr., Nicktoons, Teen Nick, BabyFirst TV.<br><b>Sports:</b> MLB Network, NFL Network, NHL Network, NBA TV, CBS Sports Network, SEC Network, ACCN (region), ESPNU, ESPN News, ESPN Deportes.<br><b>General:</b> Cooking Channel, Science, Smithsonian, Sundance TV, Magnolia Network, Destination America, Discovery Family, Discovery Life, IFC, Vice, Paramount Network, Pop, Logo, MTV2, MTV Classic, CMT Music, Galavisi&oacute;n.<br><b>News/Public:</b> BBC News, i24 News.<br><b>Movies:</b> Flix, ScreenPix (&times;4), American Heroes Channel, FYI Channel, ReelzChannel.</p>
+          </div>
+          <div class="tier">
+            <h3>NOW TV · $20 streaming · 125+</h3>
+            <p>Stream-only option, separate from the three cable plans.</p>
+          </div>
+          <p class="caveat">Published 2026 guides; a Burlington, VT lineup can vary on local broadcasters and regional sports. Confirm the exact ZIP on Xfinity's lineup page before ordering.</p>
+        </details>
+      </div>
+
+      <!-- PREMIUM CHANNELS -->
+      <div class="card">
+        <h2>Premium Channels (optional, add any)</h2>
+        <fieldset>
+          <label class="choice"><input type="checkbox" data-v="18.49"><span class="cn">HBO Max<small>App + HBO channels + On Demand</small></span><span class="price">$18.49</span></label>
+          <label class="choice"><input type="checkbox" data-v="13.00"><span class="cn">Paramount+ with SHOWTIME</span><span class="price">$13.00</span></label>
+          <label class="choice"><input type="checkbox" data-v="11.99"><span class="cn">STARZ</span><span class="price">$11.99</span></label>
+          <label class="choice"><input type="checkbox" data-v="12.00"><span class="cn">Cinemax</span><span class="price">$12.00</span></label>
+          <label class="choice"><input type="checkbox" data-v="12.00"><span class="cn">The Movie Channel</span><span class="price">$12.00</span></label>
+          <label class="choice"><input type="checkbox" data-v="7.99"><span class="cn">MGM+</span><span class="price">$7.99</span></label>
+          <label class="choice"><input type="checkbox" data-v="9.99"><span class="cn"><b>More Sports &amp; Entertainment</b><small>Add-on that carries Turner Classic Movies (TCM) + NFL RedZone + CBS Sports Network</small></span><span class="price">$9.99</span></label>
+        </fieldset>
+      </div>
+
+      <!-- INTERNET -->
+      <div class="card">
+        <h2>Internet (choose one)</h2>
+        <fieldset>
+          <label class="choice" data-v="80"><input type="radio" name="inet" value="80"><span class="cn">300 Mbps<small>Includes Xfinity WiFi Gateway + unlimited data</small></span><span class="price">$80</span></label>
+          <label class="choice" data-v="95"><input type="radio" name="inet" value="95"><span class="cn">500 Mbps<small>Includes Xfinity WiFi Gateway + unlimited data</small></span><span class="price">$95</span></label>
+          <label class="choice" data-v="110"><input type="radio" name="inet" value="110"><span class="cn">1 Gigabit<small>Includes Xfinity WiFi Gateway + unlimited data</small></span><span class="price">$110</span></label>
+          <label class="choice" data-v="140"><input type="radio" name="inet" value="140"><span class="cn">1.2 ─ 2 Gigabit<small>Includes Xfinity WiFi Gateway + unlimited data</small></span><span class="price">$140</span></label>
+        </fieldset>
+      </div>
+
+      <!-- DVR -->
+      <div class="card">
+        <h2>DVR</h2>
+        <fieldset>
+          <label class="choice" data-v="0"><input type="radio" name="dvr" value="0"><span class="cn">No upgrade<small>Use the DVR already included in the selected tier</small></span><span class="price">$0</span></label>
+          <label class="choice" data-v="10"><input type="radio" name="dvr" value="10"><span class="cn">150 hrs DVR</span><span class="price">$10</span></label>
+          <label class="choice" data-v="20"><input type="radio" name="dvr" value="20"><span class="cn">300 hrs Premium DVR</span><span class="price">$20</span></label>
+        </fieldset>
+      </div>
+
+      <!-- EQUIPMENT -->
+      <div class="card">
+        <h2>Equipment (2 TVs)</h2>
+        <fieldset>
+          <legend class="opt">TV Boxes</legend>
+          <label class="choice" data-v="16"><input type="radio" name="box" value="16"><span class="cn">1 TV Box<small>Primary box</small></span><span class="price">$16</span></label>
+          <label class="choice" data-v="32"><input type="radio" name="box" value="32"><span class="cn">2 TV Boxes<small>Primary + additional, for 2 TVs</small></span><span class="price">$32</span></label>
+        </fieldset>
+      </div>
+
+      <!-- STREAMING BUNDLES -->
+      <div class="card">
+        <h2>Streaming Bundles (optional, choose one)</h2>
+        <div class="note" style="margin-top:0;border:none;padding:0 0 8px">Bundles bill at the promo price now; the "reg." price is what they rise to once the offer ends.</div>
+        <fieldset>
+          <label class="choice" data-v="22"><input type="radio" name="bundle" value="22"><span class="cn">Peacock + Netflix + HBO Max &mdash; <b>ad-supported</b><small>Promo $22 now &middot; reg. $29.97 after offer</small></span><span class="price">$22</span></label>
+          <label class="choice" data-v="22af"><input type="radio" name="bundle" value="22af"><span class="cn">Peacock + Netflix + HBO Max &mdash; <b>all ad-free</b><small>est. $47.97 (sum of standalone ad-free rates: Netflix $15.49 + HBO Max $18.49 + Peacock $13.99)</small></span><span class="price">$47.97</span></label>
+          <label class="choice" data-v="30"><input type="radio" name="bundle" value="30"><span class="cn">Peacock + Netflix + Apple TV+ + HBO Max &mdash; <b>ad-supported</b><small>Promo $30 now &middot; reg. $42.96 after offer</small></span><span class="price">$30</span></label>
+          <label class="choice" data-v="30af"><input type="radio" name="bundle" value="30af"><span class="cn">Peacock + Netflix + Apple TV+ + HBO Max &mdash; <b>ad-free</b><small>est. $57.96 (standalone ad-free: Peacock $13.99 + Netflix $15.49 + Apple TV+ $9.99 + HBO Max $18.49)</small></span><span class="price">$57.96</span></label>
+          <label class="choice" data-v="30ba"><input type="radio" name="bundle" value="30ba"><span class="cn">Peacock + Netflix + Disney+ + Hulu + HBO Max &mdash; <b>ad-supported</b><small>Promo $30 now &middot; reg. $42.96 after offer</small></span><span class="price">$30</span></label>
+          <label class="choice" data-v="30baf"><input type="radio" name="bundle" value="30baf"><span class="cn">Peacock + Netflix + Disney+ + Hulu + HBO Max &mdash; <b>ad-free</b><small>est. $82.95 (add Disney+ ad-free $15.99 + Hulu ad-free $18.99 on top of the $47.97 trio)</small></span><span class="price">$82.95</span></label>
+        </fieldset>
+        <div class="note">The promo bundles are the ad-supported tiers. The ad-free rows above are <b>estimates</b> at the standalone ad-free rates of each included service &mdash; Comcast does not publish a single all-ad-free bundle price. Peacock Premium is also included free with the TV Premium tier (see the TV plan badges).</div>
+      </div>
+
+      <!-- AD-FREE STREAMING -->
+      <div class="card">
+        <h2>Ad-Free Streaming (optional)</h2>
+        <div class="note" style="margin-top:0;border:none;padding:0 0 10px">Add-on streaming on top of TV. Netflix Standard (HD) listed at its regular standalone price; the other prices are Comcast's billed rates.</div>
+        <fieldset>
+          <label class="choice"><input type="checkbox" data-v="68.47"><span class="cn"><b>StreamStore bundle</b><small>One billable combo: Netflix Standard HD + HBO Max + Para+SHOW + MGM+ + 150 hr DVR — priced together at $68.47</small></span><span class="price">$68.47</span></label>
+          <label class="choice"><input type="checkbox" data-v="15.49"><span class="cn">Netflix Standard (ad-free HD)<small>If you prefer Netflix on its own</small></span><span class="price">$15.49</span></label>
+        </fieldset>
+        <legend class="opt">Peacock standalone add-on (pick one &mdash; only needed if not on the TV Premium tier, where it is free)</legend>
+        <fieldset>
+          <label class="choice"><input type="checkbox" data-v="7.99"><span class="cn">Peacock Premium (ad-supported)<small>Standalone add-on rate</small></span><span class="price">$7.99</span></label>
+          <label class="choice"><input type="checkbox" data-v="13.99"><span class="cn">Peacock Premium Plus (no ads)<small>Standalone add-on rate</small></span><span class="price">$13.99</span></label>
+        </fieldset>
+      </div>
+
+      <div class="finecard">
+        <details class="fineprint" open>
+          <summary>Fine print &amp; fee disclosure (2026 rate card &amp; Vermont rates)</summary>
+          <ul>
+            <li><span class="fp-bold">Peacock Premium vs plain Peacock:</span> plain "Peacock Free" is $0, ad-supported, and only a limited rotating library of older content, news and sports highlights. "Peacock Premium" ($12.99 value, free with the TV Premium tier) is the full library including current seasons and NBC/Universal originals. On Premium you get the full catalog; on the free tier you lose the current-season and original content. Included status is marked on each TV tier above.</li>
+            <li><span class="fp-bold">Peacock caveat:</span> Premium is included free with the TV Premium tier and marked on each tier above. Inclusion across plans depends on exact address and market &mdash; Comcast rotates these rules by market and promo period, so confirm with the lineup tool or a rep for the ZIP before relying on it.</li>
+            <li><span class="fp-bold">Equipment:</span> TV Box (Primary) $16, each additional $16, Limited Basic box $0.50. Modem $15 (waived if also subscribing to Xfinity Internet).</li>
+            <li><span class="fp-bold">Fees on the rate card:</span> $10/mo multi-product discount with Xfinity Internet; one X1 4K box included; each additional $14/mo. Professional installation $100 (extra outlets/wireless setup included if requested at order).</li>
+            <li><span class="fp-bold">Internet fine print:</span> 1.2/2 Gig not available in all areas; Gigabit x10 may add installation fees, needs a 2-year contract, separate modem/router rental, and extra activation/installation fees, and doesn't qualify for the 30-day money-back guarantee. Gateway included where indicated.</li>
+            <li><span class="fp-bold">Restrictions:</span> Restrictions apply; not all programming in all areas; channel lineup varies by market and is subject to change. Limited Basic required to receive other services. HD content requires the HD Technology Fee.</li>
+            <li><span class="fp-bold">Vermont taxes &amp; fees (2026):</span> Regulatory Cost Recovery $0.17 and Public/Educ/Govt Fee $13.84 are fixed; Sales Tax is 6% on taxable services &mdash; modeled that way in this calculator.</li>
+          </ul>
+        </details>
+      </div>
+    </div>
+
+    <!-- TOTAL PANEL -->
+    <div class="sum">
+      <h2>Your monthly estimate</h2>
+      <div id="breakdown"></div>
+      <div class="sep"></div>
+      <div class="line">Subtotal before taxes <b id="subtotal"></b></div>
+      <div class="line">Regulatory Cost Recovery <b>$0.17</b></div>
+      <div class="line">Public, Educ &amp; Govt Fee <b>$13.84</b></div>
+      <div class="line">Sales Tax (6.0%) <b id="salestax"></b></div>
+      <div class="sep"></div>
+      <div class="grand"><span class="lbl">Estimated total / mo</span><span id="grandtotal">$0.00</span></div>
+      <div class="taxhelp">
+        Vermont taxes & fees used here: Regulatory Cost Recovery $0.17 and Public/Educ/Govt Fee $13.84 are fixed; sales tax is estimated at 6% on taxable service charges. The sales-tax basis varies by what is taxable, so this is an estimate, not a bill.
+      </div>
+      <button class="reset" onclick="resetAll()">Reset selections</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Service pricing by selector value
+  function readGroup(name){
+    var el=document.querySelector('input[name="'+name+'"]:checked');
+    return el? parseFloat(el.value)||0 : 0;
+  }
+  function readChecks(){
+    var s=0;
+    document.querySelectorAll('input[type=checkbox]:checked').forEach(function(c){
+      s += parseFloat(c.dataset.v)||0;
+    });
+    return s;
+  }
+  var LABELS={
+    tier:{70:'TV Core',111:'TV Plus',141:'TV Premium'},
+    inet:{80:'300 Mbps',95:'500 Mbps',110:'1 Gigabit',140:'1.2–2 Gigabit'},
+    box:{16:'1 TV Box',32:'2 TV Boxes'}
+  };
+  var BUNDLE={ // key -> [label, price]
+    "22":['Peacock+Netflix+HBO Max (ad-supported)',22],
+    "22af":['Peacock+Netflix+HBO Max (ad-free, est.)',47.97],
+    "30":['Peacock+Netflix+Apple+HBO Max (ad-supported)',30],
+    "30af":['Peacock+Netflix+Apple+HBO Max (ad-free, est.)',57.96],
+    "30ba":['Peacock+Netflix+Disney+Hulu+HBO Max (ad-supported)',30],
+    "30baf":['Peacock+Netflix+Disney+Hulu+HBO Max (ad-free, est.)',82.95]
+  };
+  function money(n){return '$'+n.toFixed(2);}
+
+  function calc(sel){
+    var tier=readGroup('tier'), inet=readGroup('inet'), dvr=readGroup('dvr'), box=readGroup('box'), extras=readChecks();
+    var bundleEl=document.querySelector('input[name="bundle"]:checked');
+    var bundle=0, bundleKey=null;
+    if(bundleEl && BUNDLE[bundleEl.value]){ bundleKey=bundleEl.value; bundle=BUNDLE[bundleEl.value][1]; }
+    var lines=[];
+    if(tier) lines.push([LABELS.tier[tier],tier]);
+    if(inet) lines.push([LABELS.inet[inet],inet]);
+    if(dvr) lines.push(['DVR upgrade',dvr]);
+    if(box) lines.push([LABELS.box[box],box]);
+    if(bundle) lines.push([BUNDLE[bundleKey][0],bundle]);
+    var subtotal=tier+inet+dvr+box+bundle+extras;
+    document.getElementById('breakdown').innerHTML=lines.map(function(l){
+      return '<div class="break"><span>'+l[0]+'</span><b>'+money(l[1])+'</b></div>';
+    }).join('') + (extras? '<div class="break"><span>Selected add-ons</span><b>'+money(extras)+'</b></div>':'');
+    document.getElementById('subtotal').textContent=money(subtotal);
+    // Sales tax ~6% on taxable service charges
+    var tax=subtotal*0.06;
+    document.getElementById('salestax').textContent=money(tax);
+    document.getElementById('grandtotal').textContent=money(subtotal+tax+0.17+13.84);
+    // highlight selected cards
+    document.querySelectorAll('.choice').forEach(function(c){c.classList.toggle('sel', false);});
+    document.querySelectorAll('input:checked').forEach(function(inp){
+      var card=inp.closest('.choice'); if(card) card.classList.add('sel');
+    });
+    return {tier:1};
+  }
+  // wire listeners
+  document.querySelectorAll('input').forEach(function(i){
+    i.addEventListener('change', function(){ calc(1); });
+  });
+  function resetAll(){
+    document.querySelectorAll('input').forEach(function(i){i.checked=false;});
+    calc(1);
+  }
+  calc(1);
+</script>
+</body>
+</html>
