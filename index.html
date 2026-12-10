@@ -141,9 +141,9 @@
       <div class="card">
         <h2>Equipment (2 TVs)</h2>
         <fieldset>
-          <legend class="opt">TV Boxes</legend>
-          <label class="choice" data-v="16"><input type="radio" name="box" value="16"><span class="cn">1 TV Box<small>Primary box</small></span><span class="price">$16</span></label>
-          <label class="choice" data-v="32"><input type="radio" name="box" value="32"><span class="cn">2 TV Boxes<small>Primary + additional, for 2 TVs</small></span><span class="price">$32</span></label>
+          <legend class="opt">TV Boxes (first 4K box + voice remote included with the plan)</legend>
+          <label class="choice" data-v="0"><input type="radio" name="box" value="0"><span class="cn">1 TV Box<small>Included at no cost</small></span><span class="price">$0</span></label>
+          <label class="choice" data-v="14"><input type="radio" name="box" value="14"><span class="cn">2 TV Boxes<small>First included + one additional box, for 2 TVs</small></span><span class="price">$14</span></label>
         </fieldset>
       </div>
 
@@ -160,6 +160,7 @@
           <label class="choice" data-v="30baf"><input type="radio" name="bundle" value="30baf"><span class="cn">Peacock + Netflix + Disney+ + Hulu + HBO Max &mdash; <b>ad-free</b><small>est. $82.95 (add Disney+ ad-free $15.99 + Hulu ad-free $18.99 on top of the $47.97 trio)</small></span><span class="price">$82.95</span></label>
         </fieldset>
         <div class="note">The promo bundles are the ad-supported tiers. The ad-free rows above are <b>estimates</b> at the standalone ad-free rates of each included service &mdash; Comcast does not publish a single all-ad-free bundle price. Peacock Premium is also included free with the TV Premium tier (see the TV plan badges).</div>
+        <div class="note">The $22/$30 bundles above are the rates shown on your rate card and may vary by area &mdash; nationally, Comcast's current bundled streaming offer is <b>StreamSaver at $18/mo</b> (Netflix + Apple TV+ + Peacock Premium, all ad-supported) or <b>NOW StreamSaver at $30/mo</b> (same apps plus 125+ live TV channels). Confirm which bundle your ZIP qualifies for before ordering.</div>
       </div>
 
       <!-- AD-FREE STREAMING -->
@@ -183,7 +184,7 @@
           <ul>
             <li><span class="fp-bold">Peacock Premium vs plain Peacock:</span> plain "Peacock Free" is $0, ad-supported, and only a limited rotating library of older content, news and sports highlights. "Peacock Premium" ($12.99 value, free with the TV Premium tier) is the full library including current seasons and NBC/Universal originals. On Premium you get the full catalog; on the free tier you lose the current-season and original content. Included status is marked on each TV tier above.</li>
             <li><span class="fp-bold">Peacock caveat:</span> Premium is included free with the TV Premium tier and marked on each tier above. Inclusion across plans depends on exact address and market &mdash; Comcast rotates these rules by market and promo period, so confirm with the lineup tool or a rep for the ZIP before relying on it.</li>
-            <li><span class="fp-bold">Equipment:</span> TV Box (Primary) $16, each additional $16, Limited Basic box $0.50. Modem $15 (waived if also subscribing to Xfinity Internet).</li>
+            <li><span class="fp-bold">Equipment:</span> First 4K TV Box + voice remote included at no cost; each additional box $14. Limited Basic box $0.50. Modem $15 (waived if also subscribing to Xfinity Internet).</li>
             <li><span class="fp-bold">Fees on the rate card:</span> $10/mo multi-product discount with Xfinity Internet; one X1 4K box included; each additional $14/mo. Professional installation $100 (extra outlets/wireless setup included if requested at order).</li>
             <li><span class="fp-bold">Internet fine print:</span> 1.2/2 Gig not available in all areas; Gigabit x10 may add installation fees, needs a 2-year contract, separate modem/router rental, and extra activation/installation fees, and doesn't qualify for the 30-day money-back guarantee. Gateway included where indicated.</li>
             <li><span class="fp-bold">Restrictions:</span> Restrictions apply; not all programming in all areas; channel lineup varies by market and is subject to change. Limited Basic required to receive other services. HD content requires the HD Technology Fee.</li>
@@ -228,7 +229,7 @@
   var LABELS={
     tier:{70:'TV Core',111:'TV Plus',141:'TV Premium'},
     inet:{80:'300 Mbps',95:'500 Mbps',110:'1 Gigabit',140:'1.2–2 Gigabit'},
-    box:{16:'1 TV Box',32:'2 TV Boxes'}
+    box:{0:'1 TV Box (included)',14:'2 TV Boxes'}
   };
   var BUNDLE={ // key -> [label, price]
     "22":['Peacock+Netflix+HBO Max (ad-supported)',22],
